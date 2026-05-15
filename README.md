@@ -3,6 +3,40 @@
 
 # Welcome to VST SDK 3.8.x
 
+## Quick Build — Windows with Visual Studio 2026
+
+CMake 3.31 does not include a generator for Visual Studio 2026. Use the **Ninja** generator instead, driven from the VS 2026 developer environment.
+
+**Prerequisites:** Visual Studio 2026 with the C++ Desktop workload installed.
+
+```bat
+:: 1. Clone with submodules (required — the cmake/modules folder is populated by submodules)
+git clone --recursive https://github.com/steinbergmedia/vst3sdk.git
+cd vst3sdk
+
+:: 2. Create build folder
+mkdir build
+
+:: 3. Configure (from a normal command prompt — vcvarsall is called inside)
+call "C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Auxiliary\Build\vcvarsall.bat" x64
+set PATH=%PATH%;C:\Program Files\Microsoft Visual Studio\18\Professional\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+cd build
+cmake -G Ninja -DSMTG_CREATE_PLUGIN_LINK=0 ..
+
+:: 4. Build all examples
+ninja
+
+:: 5. Run editorhost (loads a VST3 plug-in and shows its editor UI)
+bin\editorhost.exe path\to\plugin.vst3
+```
+
+> **Notes:**
+> - `-DSMTG_CREATE_PLUGIN_LINK=0` skips the creation of a system-wide VST3 symlink that requires elevation.
+> - The `audiohost` sample requires JACK for Windows and is not built by default. Install [JACK2](https://jackaudio.org/downloads/), reconfigure, then `ninja audiohost`.
+> - A convenience script `build_vs2026.bat` (in the repo root) wraps steps 3–4 for reconfiguring.
+
+---
+
 ## Table Of Contents
 
 1. [The VST SDK package](#100)
